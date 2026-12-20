@@ -1,0 +1,249 @@
+@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope.woff2);font-weight:200 800;font-display:swap}
+:root{--ink:#182d41;--muted:#617587;--line:#dfe8ec;--teal:#087f76;--mint:#e0f6f0;--back:#f4f8fa;--side:238px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--back);color:var(--ink);font:14px/1.52 Inter,Arial,sans-serif}
+h1,h2,h3,.brand,strong{font-family:Manrope,Arial,sans-serif;margin:0;letter-spacing:-.035em;line-height:1.24}
+h1{font-size:clamp(26px,2.2vw,34px);font-weight:800}
+h2{font-size:18px;font-weight:800;letter-spacing:-.025em}
+h3{font-size:16px}
+b{font-weight:620}
+p,small{color:var(--muted)}
+p{margin:7px 0 0}
+small{display:block;font-size:12px}
+a{color:var(--teal);text-decoration:none;font-weight:600}
+.icon{height:19px;width:19px;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none;vertical-align:middle}
+button,input,select{font:inherit;color:inherit}
+button,a,select,summary,.appointments tbody tr{cursor:pointer}
+button,.primary,.secondary,.bare,.plain{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.25;white-space:nowrap;font-weight:600;border:1px solid transparent;border-radius:9px;transition:background .16s,color .16s}
+button,.primary,.secondary{background:var(--teal);color:white;min-height:42px;padding:10px 17px;font-size:14px}
+.primary{box-shadow:0 2px 4px #07574d15}
+button:hover,.primary:hover{background:#066a64}
+.secondary{color:#295061;background:white;border-color:#d7e2e7}
+.secondary:hover,.bare:hover{background:#eff7f6;color:#056d64}
+.bare,.plain{background:transparent;color:var(--muted);min-height:30px;padding:5px}
+.plain{color:var(--teal);padding:0;font-size:13px}
+.plain:hover{color:#044943}
+.plain .icon{width:16px}
+.danger{background:#fff2f2;color:#ae3a42}
+.danger:hover{background:#ffe1e1}
+:focus-visible{outline:3px solid #4ac2af;outline-offset:2px}
+.brand{display:flex;align-items:center;font-size:25px;font-weight:800;color:#12334a;letter-spacing:-1.1px}
+.brand img{width:37px;height:37px;margin-right:10px}
+.brand span{margin-left:.19em;color:var(--teal)}
+/* Acceso */
+.access{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh;background:white}
+.art{background:linear-gradient(155deg,#edf9f7,#d6f4f1);position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:700px}
+.art .brand{margin:7% 9% 0}
+.copy{width:82%;margin:clamp(55px,9vh,120px) auto 0;z-index:1}
+.copy h1{font-size:clamp(38px,4.2vw,76px);max-width:10em;line-height:1.07;margin:17px 0;color:#0b4549;letter-spacing:-.052em}
+.copy p{max-width:29em;line-height:1.65;font-size:clamp(15px,1.2vw,20px);color:#366569}
+.kicker,.navtitle{font-size:11px;font-weight:700;letter-spacing:.125em;color:var(--teal)}
+.clinic{width:100%;margin-top:auto;display:block;position:absolute;bottom:0;max-height:54%;object-fit:cover;object-position:bottom}
+.login{display:grid;place-items:center;position:relative;padding:56px 8% 90px}
+.loginbox{width:100%;max-width:390px}
+.loginbox h1{margin-top:23px;font-size:34px}
+.loginbox p{font-size:15px}
+.loginbox form{margin:32px 0 20px;display:grid;gap:22px}
+.loginbox input,.loginbox button:not(.bare){min-height:50px}
+.loginbox form>button{margin-top:5px;font-size:15px}
+.loginbox label{font-size:14px}
+.loginbox .field input{padding-left:45px}
+.loginbox .field>.icon{left:15px}
+.loginbox summary{color:var(--teal);font-size:13px;text-align:center;list-style:none;font-weight:600}
+.loginbox details p{font-size:13px}
+.login>small{position:absolute;bottom:30px}
+.mobilelogo,.mobile,.shade{display:none}
+/* Navegación */
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;padding:0 16px;overflow:auto;z-index:8}
+.home{padding:0 10px;min-height:86px;display:flex;align-items:center}
+.navtitle{text-transform:uppercase;color:#75899a;font-size:10.5px;margin:23px 15px 10px;letter-spacing:.11em}
+nav a,.logout{display:flex;align-items:center;gap:13px;padding:12px 15px;font-weight:520;color:#4d6174;border-radius:9px;margin-bottom:3px;min-height:45px}
+nav a:hover,.logout:hover{background:#f3f8f8;color:var(--teal)}
+nav a.active{background:#e0f5f1;font-weight:670;color:#08766c}
+.bottom{margin-top:auto;padding:26px 0 14px}
+.hospital{border-radius:14px;overflow:hidden;background:linear-gradient(#ffffff,#eaf8f6);padding:0 0 15px;display:grid;gap:4px;margin-bottom:20px}
+.hospital img{width:100%;margin-bottom:9px}
+.hospital b,.hospital small{padding:0 13px;font-size:12px}
+.hospital small{font-size:11.5px}
+.hospital .icon{width:13px;height:13px}
+.bottom form{border-top:1px solid var(--line);padding-top:12px;display:block}
+.logout{background:none;width:100%;justify-content:flex-start}
+.page{margin-left:var(--side)}
+header,.account,.crumb,.tools,.heading,.sectionhead,.filters,.person,.row,.legend,.msg{display:flex;align-items:center;gap:12px}
+header{height:74px;background:white;border-bottom:1px solid var(--line);padding:0 3.2%;color:var(--muted);font-size:13px}
+.crumb b,.account b{color:var(--ink)}
+.crumb .icon:nth-child(2){width:14px}
+.tools{margin-left:auto;gap:18px}
+.account{border-left:1px solid var(--line);padding-left:22px;line-height:1.55;gap:10px}
+.account small{font-size:11.5px}
+.avatar,.initial,.tile{display:grid;place-items:center;background:var(--mint);color:#087568;border-radius:50%;width:38px;height:38px;font-weight:680;font-size:13px;flex:none}
+main{padding:31px 3.2% 48px;max-width:1630px;margin:auto}
+.heading,.sectionhead,.legend{justify-content:space-between}
+.heading{margin:0 0 24px}
+.heading p{display:flex;align-items:center;gap:7px;margin-top:6px}
+.heading p .icon{width:16px}
+section,.stat,dialog{border:1px solid var(--line);border-radius:16px;background:white;padding:23px;box-shadow:0 2px 4px #132e4504;min-width:0}
+section{margin-top:19px}
+section h2{margin-bottom:19px}
+.sectionhead{margin-bottom:17px}
+.sectionhead h2{margin:0}
+.sectionhead>div{display:flex;gap:3px}
+dialog{max-width:min(92%,470px);padding:28px;color:inherit}
+dialog::backdrop,.shade{background:#0b273b60;backdrop-filter:blur(2px)}
+dialog form{justify-content:space-between;align-items:center;margin-bottom:14px}
+.msg{padding:13px 18px;border-radius:10px;background:#fff3da;color:#86490b;margin-bottom:15px;font-weight:550}
+.msg.success{background:#dff6ef;color:#0c6656}
+.msg button{margin-left:auto;color:inherit}
+/* Inicio */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:22px}
+.stat{display:flex;align-items:center;gap:16px;padding:21px 19px}
+a.stat{color:var(--ink)}
+a.stat:hover{border-color:#64b8ab}
+.stat strong{font-size:29px;display:block;font-weight:780}
+.stat small{font-size:13px;font-weight:530;margin-bottom:4px}
+.color1{--tone:#2867c7;--soft:#e8f0ff}
+.color2{--tone:#b86e0a;--soft:#fff2da}
+.color3{--tone:#7552c8;--soft:#f0ebff}
+.color4{--tone:#068172;--soft:#def7ef}
+.tile,.initial{background:var(--soft,#dff5f1);color:var(--tone,#0b8176)}
+.tile{width:49px;height:49px;border-radius:14px}
+.tile .icon{width:24px;height:24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);gap:21px;align-items:start}
+.column{min-width:0;display:grid;gap:19px}
+.column section{margin:0}
+.schedule{padding:22px 0 0;overflow:hidden}
+.schedule .sectionhead,.schedule .filters{padding:0 22px}
+.schedule .filters{margin:0 0 20px}
+.filters select{width:auto;min-width:155px}
+.filters input,.filters select{font-size:13px;min-height:39px;padding-block:8px}
+.schedule td,.schedule th{padding-left:10px;padding-right:10px}
+.schedule td:first-child,.schedule th:first-child{padding-left:22px}
+.schedule td:last-child{padding-right:15px}
+.schedule tr:hover{background:#f4fbfa}
+.appointments small{margin-top:3px;font-size:11.5px}
+.initial{width:34px;height:34px;font-size:11px}
+.person{gap:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-weight:580;font-size:11.8px;white-space:nowrap;background:#e8f4ff;color:#2b639c}
+.badge:before,.legend span:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.en-curso{background:#f0eaff;color:#7541b5}
+.programada{background:#fff3df;color:#9c5b08}
+.finalizada,.pagada{background:#dcf7ee;color:#087462}
+.cancelada,.pendiente{background:#ffecec;color:#b74848}
+.calendar{padding:18px 20px 13px}
+.calendar .sectionhead{margin-bottom:12px}
+.calendar h2{font-size:16px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;justify-items:center;row-gap:3px}
+.days small{font-weight:620;font-size:11px;padding:6px}
+.days a{position:relative;display:grid;place-items:center;width:32px;height:32px;color:#35495c;font-weight:490;font-size:13px;border-radius:50%}
+.days .different{color:#aab8c4}
+.days a:hover{background:var(--mint)}
+.days .chosen,.days .chosen:hover{background:var(--teal);color:white;font-weight:700}
+.days .marked:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--teal);position:absolute;bottom:2px}
+.days .marked.chosen:after{background:white}
+.legend{font-size:11.5px;color:var(--muted);margin-top:14px;padding-top:9px;border-top:1px solid var(--line)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:before{background:var(--teal)}
+.quick{padding:21px 20px 11px}
+.quick h2{font-size:16px;margin-bottom:10px}
+.quick a,.links a{display:flex;align-items:center;gap:12px;color:#35495c;font-size:13px;font-weight:550;padding:13px 0}
+.quick a+a{border-top:1px solid #edf1f4}
+.quick a:hover,.links a:hover,.quick a .icon,.links a .icon{color:var(--teal)}
+.quick a .icon:last-child,.links a .icon:last-child{margin-left:auto;width:15px;color:#8195a5}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.links a{border:1px solid var(--line);padding:15px;border-radius:10px}
+.empty{padding:60px 20px;text-align:center}
+.empty>.icon{color:var(--teal);width:36px;height:36px;margin-bottom:14px}
+.empty p{margin-bottom:20px}
+/* Formularios e información clínica */
+form,.row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.row{margin-top:18px}
+label{display:grid;gap:7px;font-size:13px;font-weight:570;color:#364b60}
+input,select{font-size:14px;min-height:42px;padding:9px 12px;border:1px solid #d5e0e6;color:var(--ink);border-radius:8px;background:white;font-weight:440;width:185px;max-width:100%}
+input:focus,select:focus{outline:none;border-color:#25a596;box-shadow:0 0 0 3px #13958919}
+input::placeholder{color:#8495a5}
+input[type=checkbox]{width:17px;min-height:17px;accent-color:var(--teal)}
+label:has(input[type=checkbox]){display:flex;align-items:center;height:42px}
+.field{display:flex;align-items:center;position:relative;color:#7a8b9b;min-width:0;width:100%}
+.field>.icon{position:absolute;left:12px;width:17px}
+.field input{width:100%;padding-left:38px;padding-right:37px}
+.field button{position:absolute;right:8px}
+.sectionhead .field{max-width:240px}
+.patient,.booking{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.patient input,.patient select,.booking input,.booking select{width:100%;min-width:0}
+.patient>div,.booking>button{grid-column:1/-1;justify-self:start}
+form+form{margin-top:15px}
+.row form{margin-top:0}
+form strong{font-size:17px;margin-right:auto;align-self:center}
+form:has(strong){align-items:center}
+hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.count{font:600 12px Inter;color:var(--teal);background:var(--mint);border-radius:20px;padding:3px 8px;vertical-align:middle}
+.scroll{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:middle;padding:14px 12px;white-space:nowrap}
+th{background:#f5f8fa;font-size:12px;font-weight:600;color:#5b7083;padding-block:12px}
+td{border-bottom:1px solid #e9eef2;color:#31465a}
+td b{color:var(--ink)}
+tr:last-child td{border-bottom:0}
+td form{flex-wrap:nowrap;gap:7px}
+td a.secondary,td button{font-size:12px;min-height:33px;padding:7px 10px}
+td .icon{width:15px;height:15px}
+.record>p{margin:16px 0 8px;font-weight:600}
+.bar{display:grid;align-items:center;grid-template-columns: minmax(96px,24%) 1fr auto;gap:16px;margin:18px 0;font-size:13px}
+meter{width:100%;height:18px}
+meter::-webkit-meter-bar{background:#edf3f4;border:0}
+meter::-webkit-meter-optimum-value{background:#119b8b;border-radius:6px}
+@media(max-height:830px){.hospital img{display:none}.hospital{padding-top:14px}.copy{margin-top:40px}.clinic{max-height:50%}}
+@media(max-width:1220px){:root{--side:207px}.stat{padding:16px 13px;gap:12px}.stat small{font-size:12px}.tile{width:41px;height:41px}.stats,.grid{gap:13px}.grid{grid-template-columns:minmax(0,1fr) 275px}.initial{display:none}.calendar{padding-inline:14px}.schedule td,.schedule th{padding-inline:7px}.home{padding:0}.hospital b{font-size:11px}.brand{font-size:23px}}
+@media(max-width:1060px){aside{transform:translateX(-101%);transition:transform .2s;width:236px}.page{margin:0}.open aside{transform:none}.open .shade{display:block;position:fixed;inset:0;z-index:7}.mobile{display:inline-flex}.home{padding-left:8px}.art{min-height:640px}.login{padding-inline:6%}.copy h1{font-size:40px}}
+@media(max-width:890px){.grid{grid-template-columns:1fr}.column+.column{grid-template-columns:1fr 1fr;align-items:start}.initial{display:grid}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.patient,.booking{grid-template-columns:1fr 1fr}.access{display:block}.art{display:none}.login{min-height:100dvh;padding-top:30px}.mobilelogo{display:block;margin-bottom:56px}.loginbox>.tile{display:none}}
+@media(max-width:650px){header{height:62px;padding:0 15px}.crumb{font-size:0;gap:0}.crumb .icon,.initial,.account small{display:none}.crumb b{font-size:14px}.tools{gap:8px}.account{padding-left:10px}.account b{display:none}main{padding:21px 15px}.heading{align-items:start;flex-wrap:wrap;margin-bottom:17px}.heading p{font-size:12px}.heading a,.heading button{font-size:13px;padding:10px 13px;min-height:38px}.stats{gap:10px;margin-bottom:14px}.stat{padding:13px 10px;gap:9px}.stat small{font-size:11px;line-height:1.2}.stat strong{font-size:23px}.tile{width:34px;height:34px;border-radius:10px}.tile .icon{width:19px}.column+.column{grid-template-columns:1fr}.schedule .filters,.schedule .sectionhead{padding-inline:14px;flex-wrap:wrap}.filters select{width:100%}.appointments tr{display:grid;grid-template-columns:52px minmax(0,1fr) auto 22px;align-items:center;padding:12px 10px;border-top:1px solid var(--line)}.appointments thead{display:none}.schedule td,.schedule td:first-child,.schedule td:last-child{padding:0;border:0;font-size:12px;white-space:normal}.appointments td:nth-child(3){grid-column:2/5;grid-row:2;color:var(--muted);font-size:11px}.appointments td:nth-child(3) small{display:inline;font-size:11px}.appointments td:nth-child(3) small:before{content:' · '}.appointments td:nth-child(2) small{display:none}.badge{font-size:10px;padding:4px 7px}.appointments tr[hidden]{display:none}.sectionhead{flex-wrap:wrap}.sectionhead .field{max-width:none}section{padding:16px;border-radius:13px}.patient,.booking,.links{grid-template-columns:1fr}.patient>div,.booking>button{justify-self:stretch}form:not(td form)>label,form:not(td form)>label input:not([type=checkbox]),form:not(td form)>label select{width:100%}.row form{width:100%}.row form button{flex:1}.bar{gap:8px;font-size:12px}.loginbox h1{font-size:29px}.loginbox input{font-size:16px}}
+@media print{header,aside,.heading button,section:has(>form),.msg,.bare{display:none!important}.page{margin:0}body{background:white}main{padding:0}section{border:0;padding:0;box-shadow:none}.scroll{overflow:visible}td,th{font-size:10px;padding:6px;white-space:normal}tr,.bar{break-inside:avoid}}
+.filters select{flex-shrink:0;min-width:175px}
+@media(max-width:1060px){aside{transition:none}.open aside{animation:slide .17s ease-out}@keyframes slide{from{transform:translateX(-100%)}to{transform:none}}}
+@media(max-width:650px){.filters select{min-width:0}.appointments td:nth-child(2){overflow-wrap:anywhere}.account{gap:0}}
+.data{display:flex;align-items:start;gap:15px;flex-wrap:wrap;background:#f5f8fa;padding:16px;border-radius:10px}
+.data>div{flex:1 0 auto}
+.data small{font-weight:500;margin-bottom:5px}
+.data b{font-size:13px}
+.record .sectionhead>div{align-items:center;gap:12px}
+.record .row:empty{display:none}
+.record .row form:last-child:not(:first-child){margin-left:auto}
+@media(max-width:650px){.data{display:grid;grid-template-columns:1fr 1fr}.data b{overflow-wrap:anywhere}}
+@media print{body.imprimir main>*:not(.elegida),.elegida .row{display:none!important}.elegida:before{display:block;content:"Centro Médico Salud Vital · Tuluá";font-weight:bold;margin-bottom:22px}.elegida:after{display:block;content:"Comprobante de demostración · Valores en COP";margin-top:24px;font-size:11px}.data{padding-inline:0}}
+
+.turno-registro{font-size:11.5px;font-weight:600;color:#00685d;margin-top:4px;font-variant-numeric:tabular-nums}
+.solo-movil{display:none}
+@media(max-width:650px){.appointments .solo-movil{display:block;font-size:10px;font-weight:500;line-height:1.2;color:var(--muted);margin-bottom:3px}}
+
+/* Menú por perfil y calendario bajo demanda. */
+.nav-more summary, .home-calendar summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--teal);
+  font-weight: 650;
+  cursor: pointer;
+}
+.nav-more summary { padding-inline: 15px; }
+.nav-more a { padding-left: 29px; }
+.nav-more[open] summary .icon { transform: rotate(90deg); }
+.home-layout { display: flex; flex-direction: column; align-items: stretch; }
+.home-calendar { order: -1; align-self: start; min-width: 210px; padding: 4px 16px; }
+.home-calendar[open] { width: min(100%, 340px); padding-bottom: 16px; }
+.home-calendar[open] summary { margin-bottom: 8px; }
+.home-summary > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+  font-weight: 650;
+  min-height: 36px;
+  cursor: pointer;
+}
+.home-summary { margin-bottom: 14px; }
+.home-summary[open] > summary { margin-bottom: 10px; }
+
+#filtro-convenio{width:100%;max-width:390px;margin-bottom:14px}

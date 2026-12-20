@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{mod|capitalize if mod else 'Acceso'}} · Salud Vital</title>
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/panel.css">
+<script src="/static/panel.js" defer></script>
+</head>
+<body>
+{% macro ico(n) -%}<svg aria-hidden="true" class="icon"><use href="/static/iconos.svg#{{n}}"></use></svg>{%- endmacro %}
+{% macro logo() -%}<div class="brand"><img alt="" src="/static/logo.svg">Salud <span>Vital</span></div>{%- endmacro %}
+{% macro badge(s) %}<span class="badge {{s|replace(' ','-')}}">{{s|capitalize}}</span>{% endmacro %}
+{% macro aviso() %}{% for m in get_flashed_messages() %}<div role=status class="msg {{'success' if m=='Cambios guardados.'}}">{{ico('circle-check-big' if m=='Cambios guardados.' else 'circle-x')}}{{m}}<button type=button class=bare aria-label="Descartar" onclick="this.parentNode.remove()">{{ico('x')}}</button></div>{% endfor %}{% endmacro %}
+{% set nombres={'inicio':'Inicio','médicos':'Médicos','atenciones':'Atenciones','agenda':'Agenda','cotizar':'Cotizar','facturas':'Facturas','tarifas':'Tarifas','recepcion':'Recepción','administracion':'Administración','direccion':'Dirección','telefono':'Teléfono','descripcion':'Descripción','dia':'Día','direccion_paciente':'Dirección','fecha_nacimiento':'Fecha de nacimiento','regimen':'Régimen','medico':'Médico','identificacion_medico':'Documento','registro_medico':'Registro','telefono_medico':'Teléfono','dia_semana':'Día','nombre_especialidad':'Especialidad','nombre_tipo':'Tipo de consulta','porcentaje_descuento':'Descuento (%)','id_especialidad':'Especialidad','fecha_hora_cargo':'Fecha y hora','precio_cobrado':'Precio unitario','valor_consulta':'Consulta','numero_factura':'Factura','id_consulta':'Atención','telefonos':'Teléfonos','id_servicio_ad':'ID','minutos_disponibles':'Min. disponibles','minutos_reservados':'Min. reservados','porcentaje':'Porcentaje (%)','fecha_inicio_vigencia':'Vigente desde','fecha_fin_vigencia':'Hasta'} %}
+{% set icons={'inicio':'layout-dashboard','pacientes':'users-round','agenda':'calendar-days','atenciones':'stethoscope','cotizar':'calculator','facturas':'receipt-text','especialidades':'heart-pulse','aseguradoras':'shield-plus','servicios':'briefcase-medical','tarifas':'tags','convenios':'handshake','médicos':'stethoscope','beneficios':'gift','horarios':'clock-3','Oferta':'clipboard-list','Citas':'calendar-days','Ingresos':'wallet','Demanda':'chart-column','Cancelaciones':'calendar-x-2','Ocupación':'chart-pie'} %}
+{% set perfil=session.get('perfil') %}
+{% set titulo=nombres.get(mod,mod|capitalize) %}
+{% macro csrf() %}<input type=hidden name=csrf value="{{token}}">{% endmacro %}
+{% macro hidden(k,v) %}<input type=hidden name="{{k}}" value="{{v}}">{% endmacro %}
+{% macro campo(k,label='',t='text',v='',req=true) %}
+<label>{{label or ('Dirección' if k=='direccion' else nombres.get(k,k|capitalize))}}
+{% if k in op and not (mod=='tarifas' and k=='tipo') %}<select name="{{k}}" {{'required' if req}}>{% if not req %}<option value="">Elegir</option>{% endif %}{% for id,n in op[k] %}<option value="{{id}}" {{'selected' if id|string==v|string}}>{{n}}</option>{% endfor %}</select>
+{% else %}<input name="{{k}}" type="{{t}}" value="{{v if v!=none else ''}}" {{'required' if req}} {% if t=='number' %}step="{{1 if k in ['minutos','cantidad','anio','dia'] else '0.01'}}" min="{{1 if k in ['minutos','cantidad','anio','dia'] else 0}}" {% if k=='porcentaje' %}max="100"{% elif k=='dia' %}max="7"{% elif k=='anio' %}max="9999"{% elif k=='minutos' %}max="1440"{% endif %}{% endif %}>{% endif %}</label>
+{% endmacro %}
+{% macro btn(k,n) %}<button name=accion value="{{k}}" {% if k in ['borrar','cancelar','retirar'] %}class=danger onclick="return confirm('¿Confirmar esta acción?')"{% endif %}>{{n}}</button>{% endmacro %}
+{% macro tabla(rows,editar=false) %}
+{% if rows %}<div class="scroll"><table><thead><tr>{% for k in rows[0] %}<th>{{'Hora' if k=='hora' else nombres.get(k,'ID' if k.startswith('id_') else k|replace('_',' ')|capitalize)}}</th>{% endfor %}{% if editar %}<th>Acciones</th>{% endif %}</tr></thead>
+<tbody>{% for r in rows %}<tr>{% for k,x in r.items() %}<td>{% if k=='tarifa' and x is none %}Sin tarifa{% elif k=='estado' %}{{badge(x)}}{% elif k=='id_especialidad' and mod=='médicos' %}{{dict(op.especialidad).get(x,x)}}{% elif k=='dia_semana' %}{{['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][x-1]}}{% elif k=='hora' or k in ['hora_inicio','hora_fin'] %}{{x.strftime('%H:%M')}}{% elif k=='fecha_hora_cargo' %}{{x.strftime('%d/%m/%Y %H:%M')}}{% else %}{% if k in ['total','precio','precio_vigente','abonos','saldo','recaudado','tarifa','valor_consulta','descuento','adicionales','subtotal','precio_cobrado'] and x is number %}$ {% endif %}{{x|valor}}{% endif %}</td>{% endfor %}
+{% if editar %}<td>{% set id=r.values()|list|first %}<form method=post>{{csrf()}}{{hidden('id',id)}}
+{% if mod=='beneficios' %}{{hidden('convenio',id)}}{{hidden('beneficio',r.beneficio)}}
+{% elif mod=='horarios' %}{{hidden('medico',id)}}{{hidden('dia',r.dia_semana)}}{{hidden('hora',r.hora_inicio)}}{{hidden('desde',r.fecha_inicio_vigencia)}}
+{% if not r.fecha_fin_vigencia %}{{campo('hasta','Último día','date',hoy,false)}}{{btn('cerrar','Cerrar')}}{% endif %}
+{% else %}<a class="secondary" href="?id={{id}}">{{ico("pencil")}} Editar</a>{% endif %}
+{% if mod=='pacientes' %}<a class=secondary href="{{url_for('pagina', mod='agenda', documento=r.documento)}}">Cita</a>{% endif %}{{btn('borrar','Eliminar')}}</form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{{'Sin citas para este paciente.' if mod=='Citas' else 'Sin registros para estos filtros.'}}</p>{% endif %}
+{% endmacro %}
+{% if not menu %}
+<div class="access">
+<div class="art">{{logo()}}
+<div class="copy"><span class="kicker">CENTRO MÉDICO · TULUÁ</span><h1>La atención empieza aquí.</h1><p>Gestiona la agenda, los pacientes y los servicios del centro médico desde un mismo lugar.</p></div>
+<img src="/static/centro.svg" alt="" class="clinic"></div>
+<div class="login"><div class="loginbox">
+<div class="mobilelogo">{{logo()}}</div><div class="tile">{{ico('shield-check')}}</div>
+<h1>Iniciar sesión</h1><p>Ingresa con tu cuenta de personal.</p>{{aviso()}}
+<form method="post">{{csrf()}}
+<label>Usuario<span class="field">{{ico('user-round')}}<input name="cuenta" required autocomplete="username" placeholder="Escribe tu usuario" autocapitalize="none" spellcheck="false"></span></label>
+<label>Contraseña<span class="field">{{ico('lock-keyhole')}}<input type="password" name="clave" required autocomplete="current-password" placeholder="Escribe tu contraseña"><button class="bare" type="button" id="verClave" aria-label="Mostrar contraseña">{{ico('eye')}}</button></span></label>
+<button>Ingresar {{ico('arrow-right')}}</button></form>
+<details><summary>¿Necesitas ayuda para ingresar?</summary><p>Comprueba que el usuario esté escrito sin tildes ni espacios. Si olvidaste la contraseña, solicita ayuda a la administración del centro.</p></details>
+</div><small>Salud Vital &nbsp; · &nbsp; Portal del personal</small></div></div>
+{% else %}
+<div class="shade" data-menu></div>
+<aside><a href="/inicio" class="home">{{logo()}}</a>
+{% macro enlace_menu(item) %}
+<a href="/{{item}}" {% if mod==item %}class="active" aria-current="page"{% endif %}>{{ico(icons[item])}}<span>{{nombres.get(item,item|capitalize)}}</span></a>
+{% endmacro %}
+{% set principales = {
+  'recepcion': ['inicio', 'agenda', 'atenciones', 'pacientes', 'facturas', 'cotizar'],
+  'administracion': ['inicio', 'médicos', 'horarios', 'tarifas'],
+  'direccion': ['inicio', 'Ingresos', 'Demanda', 'Ocupación']
+}[perfil] %}
+{% set secundarios = menu | reject('in', principales) | list %}
+<nav aria-label="Navegación principal">
+{% for item in principales %}{{enlace_menu(item)}}{% endfor %}
+{% if secundarios %}
+<details class="nav-more" {% if mod in secundarios %}open{% endif %}>
+<summary>{{ico('chevron-right')}} {{'Catálogos' if perfil=='administracion' else 'Más informes'}}</summary>
+{% for item in secundarios %}{{enlace_menu(item)}}{% endfor %}
+</details>
+{% endif %}
+</nav>
+<div class="bottom"><form action="/salir" method=post>{{csrf()}}<button class="logout">{{ico('log-out')}} Salir</button></form></div>
+</aside>
+<div class="page">
+<header><button data-menu class="bare mobile" aria-label="Menú">{{ico('menu')}}</button>
+<div class="crumb">{{ico('hospital')}} Centro médico {{ico('chevron-right')}} <b>{{titulo}}</b></div>
+<div class="tools"><button class="bare" onclick="document.getElementById('ayuda').showModal()" aria-label="Ayuda">{{ico('circle-help')}}</button>
+<div class="account"><div class="avatar">{{nombres[perfil][:2]|upper}}</div><div><b>{{nombres[perfil]}}</b><small>{{session.cuenta}}</small></div></div></div>
+</header>
+<dialog id="ayuda"><form method="dialog"><h2>Ayuda de {{nombres[perfil]|lower}}</h2><button class="bare" aria-label="Cerrar">{{ico('x')}}</button></form>
+{% if perfil=='recepcion' %}<p>En Pacientes puedes registrar a una persona o consultar su documento. Usa Agenda para reservar una cita o asignar un turno de hoy.</p><p>En Atenciones registra la llegada, agrega servicios y finaliza para generar la factura. En Facturas puedes registrar abonos y consultar deudas.</p>
+{% elif perfil=='administracion' %}<p>Registra las especialidades antes de añadir médicos. En Horarios, cierra la jornada anterior y crea la nueva sin superponer fechas. Los registros con historial no pueden eliminarse.</p>
+{% else %}<p>Elige un informe, ajusta los filtros y pulsa Consultar. Para guardar una copia en PDF, selecciona Imprimir y elige Guardar como PDF en tu navegador.</p>{% endif %}</dialog>
+<main>{{aviso()}}
+{% if mod=='inicio' %}{% include 'inicio.html' %}
+{% else %}
+<div class="heading"><div><h1>{{titulo}}</h1>
+{% if perfil!='direccion' %}<p>{{{'pacientes':'Consulta y actualiza la información de los pacientes.','agenda':'Elige una fecha y una especialidad para consultar horarios disponibles.','atenciones':'Registra llegadas, servicios adicionales y cierres de consulta.','facturas':'Consulta saldos y registra pagos en pesos colombianos.','cotizar':'Calcula el valor de la consulta con el descuento del paciente.'}.get(mod,'Administra los registros del centro médico.')}}</p>{% endif %}</div>
+{% if perfil=='direccion' %}<button class="secondary" onclick="window.print()">{{ico('printer')}} Imprimir</button>{% elif mod=='atenciones' %}<a class="primary" href="/agenda">{{ico('plus')}} Nueva cita</a>{% elif mod=='pacientes' %}<a class="primary" href="/pacientes?nuevo=1">{{ico('user-round-plus')}} Nuevo paciente</a>{% endif %}</div>
+{% if session.perfil=='direccion' %}
+<p>{{{'Ingresos':'Recaudo por servicios adicionales en COP según la fecha de pago.','Ocupación':'Minutos reservados sobre minutos de atención disponibles. Se excluyen turnos y cancelaciones.','Demanda':'Solicitudes y unidades por servicio según la fecha del cargo.','Cancelaciones':'Porcentaje sobre las citas programadas de cada mes. El guion indica que no hubo citas.','Oferta':'Servicios y especialidades del centro médico.','Citas':'Historial de reservas del paciente sin turnos espontáneos.'}[mod]}}</p>
+<section><form>
+{% if mod=='Oferta' %}{{campo('texto','Nombre o categoría','text',a.get('texto',''),false)}}
+{% elif mod=='Citas' %}{{campo('documento','Documento','text',a.get('documento',''))}}
+{% elif mod=='Ingresos' %}{{campo('mes','Mes de pago','month',a.get('mes',hoy.strftime('%Y-%m')))}}
+{% elif mod=='Cancelaciones' %}{{campo('anio','Año','number',a.get('anio',hoy.year))}}
+{% else %}{{campo('inicio','Desde','date',a.get('inicio',hoy.replace(day=1)))}}{{campo('fin','Hasta','date',a.get('fin',hoy))}}{% endif %}<button>Consultar</button></form></section>
+{% if filas and mod in ['Ingresos','Ocupación','Cancelaciones','Demanda'] %}
+{% set medida={'Ingresos':'recaudado','Demanda':'solicitudes','Ocupación':'porcentaje','Cancelaciones':'porcentaje'}[mod] %}
+{% set datos=filas[:-1] if mod=='Ingresos' else filas %}
+{% set datos=datos|rejectattr(medida,'none')|list %}
+{% if datos %}<section><h2>{{{'Ingresos':'Recaudo por servicio','Demanda':'Solicitudes por servicio','Ocupación':'Ocupación por médico','Cancelaciones':'Cancelaciones por mes'}[mod]}}</h2>
+{% for r in datos %}<div class="bar"><span>{{r.servicio or r.medico or ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][r.mes-1]}}</span>
+<meter min=0 max="{{100 if medida=='porcentaje' else (datos|map(attribute=medida)|max or 1)}}" value="{{r[medida]}}"></meter>
+<b>{{'$ ' if mod=='Ingresos'}}{{r[medida]|valor}}{{' %' if medida=='porcentaje'}}</b></div>{% endfor %}</section>{% endif %}{% endif %}
+{% if filas is not none %}<section><h2>Resultados</h2>{{tabla(filas)}}</section>{% endif %}
+{% elif campos %}<section><h2>{{'Editar registro' if ed else 'Nuevo registro'}}</h2><form method=post>{{csrf()}}{{hidden('id',ed.get('id',''))}}
+{% for k in campos %}{{campo(k,'','number' if k in ['precio','porcentaje'] else 'text',ed.get(k,''),k not in ['telefono','porcentaje'] and not (mod=='tarifas' and k=='precio'))}}{% endfor %}
+{{btn('guardar','Guardar')}}{% if ed %}<a class="secondary" href="/{{mod}}">Volver</a>{% endif %}</form></section><section><div class="sectionhead"><h2>Registros <span class=count>{{filas|length}}</span></h2><span class=field>{{ico("search")}}<input id=local placeholder="Filtrar registros" aria-label="Filtrar registros"></span></div>{{tabla(filas,true)}}<p id=ninguno hidden>Sin coincidencias.</p></section>
+{% elif mod=='beneficios' %}<section><form method=post>{{csrf()}}{{campo('convenio')}}{{campo('beneficio')}}{{btn('guardar','Agregar')}}</form></section><section><div class="sectionhead"><h2>Registros <span class=count>{{filas|length}}</span></h2><span class=field>{{ico("search")}}<input id=local placeholder="Filtrar registros" aria-label="Filtrar registros"></span></div>{{tabla(filas,true)}}<p id=ninguno hidden>Sin coincidencias.</p></section>
+{% elif mod=='horarios' %}<p>Para cambiar una jornada, cierra la vigencia y registra la nueva desde el día siguiente. Solo se eliminan jornadas que comienzan hoy o después.</p>
+<section><form method=post>{{csrf()}}{{campo('medico','Médico')}}{{campo('dia','Día · lunes 1 a domingo 7','number',1)}}{{campo('hora','Entrada','time')}}{{campo('fin','Salida','time')}}{{campo('desde','Vigente desde','date',hoy)}}{{campo('hasta','Hasta','date','',false)}}{{btn('guardar','Crear jornada')}}</form></section>
+<section><form>{{campo('medico','Médico','text',a.get('medico',''),false)}}<button>Filtrar</button></form><hr>{{tabla(filas,true)}}</section>
+{% elif mod=='pacientes' %}
+<section><form>{{campo('documento','Documento','text',a.get('documento',''),false)}}<button>Buscar</button><a class=secondary href="/pacientes">Limpiar</a></form></section>
+{% if ed or a.get('nuevo') %}<section><h2>{{'Editar paciente' if ed else 'Nuevo paciente'}}</h2><form class="patient" method=post>{{csrf()}}{{hidden('id',ed.get('id',''))}}
+{% for k in ['documento','nombre','apellidos','nacimiento','direccion','correo','telefonos','categoria','medio','notas','aseguradora','regimen','afiliacion','convenio','codigo','cargo'] %}
+{{campo(k,{'telefonos':'Teléfonos con coma','medio':'Medio habitual','codigo':'Código de empresa','afiliacion':'N.º de afiliación'}.get(k,''),{'nacimiento':'date','correo':'email'}.get(k,'text'),ed.get(k,''),k in ['documento','nombre','apellidos','nacimiento','categoria'])}}{% endfor %}<div>{{btn('guardar','Guardar')}} <a href="/pacientes" class="secondary">Volver</a></div></form><p>Afiliado requiere aseguradora, régimen y afiliación. Convenio requiere empresa y código. Se conservan solo los datos de la categoría elegida.</p></section>{% endif %}
+<section><div class="sectionhead"><h2>Registros <span class=count>{{filas|length}}</span></h2><span class=field>{{ico("search")}}<input id=local placeholder="Filtrar registros" aria-label="Filtrar registros"></span></div>{{tabla(filas,true)}}<p id=ninguno hidden>Sin coincidencias.</p></section>
+{% elif mod=='cotizar' %}<section><form>{{campo('documento','Documento','text',a.get('documento',''))}}{{campo('tipo','Tipo de consulta','text',a.get('tipo',''))}}<button>Calcular</button></form>{% if filas %}<hr>{{tabla(filas)}}{% endif %}</section>
+<section><h2>Tarifas · COP</h2>{{tabla(tarifas)}}</section><section><h2>Convenios</h2>
+{% if acuerdos %}
+<label>Consultar convenio
+<select id="filtro-convenio">
+<option value="">Todos los convenios</option>
+{% for acuerdo in acuerdos %}<option value="{{loop.index0}}">{{acuerdo.empresa}} · {{acuerdo.porcentaje}}{{' %' if acuerdo.porcentaje != 'Sin descuento registrado'}}</option>{% endfor %}
+</select></label>
+{% endif %}
+{{tabla(acuerdos)}}</section>
+{% elif mod=='agenda' %}<section><h2>Buscar disponibilidad</h2><form class=booking>
+{% for k,t,v in [('documento','text',''),('tipo','text',''),('especialidad','text',''),('fecha','date',hoy),('hora','time','09:00'),('minutos','number',30)] %}{{campo(k,'',t,a.get(k,v))}}{% endfor %}<button>Buscar</button></form></section>
+{% if buscar %}<section><h2>Médicos disponibles</h2>{% for r in filas %}<form method=post>{{csrf()}}{% for k in ['documento','tipo','fecha','hora','minutos'] %}{{hidden(k,documento_agenda if k=='documento' else a[k])}}{% endfor %}{{hidden('medico',r.id_medico)}}<strong>{{r.nombre}} {{r.apellidos}}</strong>{{r.nombre_especialidad}}{{btn('cita','Agendar cita')}}{% if a.fecha==hoy|string %}{{btn('turno','Turno sin cita')}}{% endif %}</form>{% else %}Verifica el documento o prueba otro horario.{% endfor %}</section>{% endif %}
+{% else %}
+<section><form>{{campo('documento','Documento','text',a.get('documento',''),false)}}
+{% if mod=='atenciones' %}{{campo('fecha','Fecha','date',a.get('fecha',''),false)}}<label>Modalidad<select name="modalidad">
+<option value="">Todas</option><option value="cita" {% if a.modalidad=='cita' %}selected{% endif %}>Citas</option>
+<option value="turno" {% if a.modalidad=='turno' %}selected{% endif %}>Turnos sin cita</option></select></label>
+<a class="secondary" href="?fecha={{hoy}}">Agenda de hoy</a>
+<a class="secondary" href="?fecha={{hoy}}&amp;modalidad=turno">Turnos de hoy</a>{% else %}<label><input type=checkbox name=deuda {{'checked' if a.deuda}}>Solo deudas</label>{% endif %}<button>Buscar</button></form></section>
+{% for r in filas %}<section class="record"><div class=sectionhead><h2>{{'Factura #'~r.numero_factura if mod=='facturas' else r.paciente}}</h2><div>{{badge(r.estado)}}{% if mod=='facturas' %}<button class="bare print" title="Imprimir factura" aria-label="Imprimir factura">{{ico('printer')}}</button>{% endif %}</div></div>
+<div class="data">
+{% if mod=='facturas' %}
+{% for key,name in [('paciente','Paciente'),('documento','Documento'),('fecha','Emisión'),('valor_consulta','Consulta'),('descuento','Descuento'),('adicionales','Adicionales'),('total','Total'),('abonos','Abonos'),('saldo','Saldo')] %}
+<div><small>{{name}}</small><b>{{'$ ' if loop.index>3}}{{r[key]|valor}}</b></div>
+{% endfor %}
+{% else %}
+{% for key,name in [('documento','Documento'),('fecha','Fecha'),('hora','Hora asignada'),('medico','Médico'),('tipo','Consulta'),('modalidad','Modalidad')] %}
+<div><small>{{name}}</small><b>{{r.hora.strftime('%H:%M') if key=='hora' else r[key]}}</b></div>
+{% if key=='hora' and r.modalidad=='turno' %}<div><small>Hora de registro</small><b>{{r.registro.strftime('%H:%M:%S')}}</b></div>{% endif %}
+{% endfor %}
+{% endif %}</div>{% set cargos=detalles[r.id_consulta] %}
+{% if cargos %}<p>Servicios adicionales · COP</p>{{tabla(cargos)}}{% endif %}<div class=row>
+{% if r.estado in ['programada','en curso','pendiente'] %}<form method=post>{{csrf()}}{{hidden('id',r.numero_factura if mod=='facturas' else r.id_consulta)}}
+{% if r.estado=='programada' %}{{btn('llegada','Registrar llegada')}}{{btn('cancelar','Cancelar cita')}}
+{% elif r.estado=='en curso' %}{{campo('servicio')}}{{campo('cantidad','','number',1)}}{{btn('cargo','Agregar servicio')}}</form>
+{% for x in cargos %}<form method=post>{{csrf()}}{{hidden('id',r.id_consulta)}}{{hidden('cargo',x.id_cargo)}}{{btn('retirar','Retirar #'~x.id_cargo)}}</form>{% endfor %}
+<form method=post>{{csrf()}}{{hidden('id',r.id_consulta)}}{{btn('finalizar','Finalizar y facturar')}}
+{% else %}{{campo('monto','Abono · COP','number',r.saldo)}}{{campo('medio','Medio de pago','text','Efectivo')}}{{btn('abonar','Registrar pago')}}{% endif %}</form>{% endif %}</div></section>{% else %}<section>Sin registros para estos filtros.</section>{% endfor %}
+{% endif %}{% endif %}</main></div>{% endif %}</body></html>

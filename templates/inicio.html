@@ -1,0 +1,53 @@
+<div class="heading">
+<div><h1>Panel de {{nombres[perfil]|lower}}</h1><p>{{ico('calendar-days')}} {{fecha}}</p></div>
+{% if perfil=='recepcion' %}<a class="primary" href="/agenda?fecha={{dia}}">{{ico('plus')}} Nueva cita</a>
+{% elif perfil=='administracion' %}<a class=primary href="/médicos">{{ico('user-round-plus')}} Registrar médico</a>
+{% else %}<a class=primary href="/Ingresos?mes={{dia.strftime('%Y-%m')}}">{{ico('wallet')}} Ver ingresos</a>{% endif %}
+</div>
+<details class="home-summary">
+<summary>{{ico('activity')}} Ver resumen</summary>
+<div class="stats">
+{% for nombre,valor,icono,link in cards %}
+{% if perfil=='administracion' %}<a href="/{{link}}" class="stat">{% else %}<div class="stat">{% endif %}
+<div class="tile">{{ico(icono)}}</div><div><small>{{nombre}}</small><strong>{{valor}}</strong></div>
+{% if perfil=='administracion' %}</a>{% else %}</div>{% endif %}
+{% endfor %}
+</div>
+</details>
+<div class="grid home-layout">
+<div class="column">
+{% if perfil=='recepcion' %}
+<section class="schedule">
+<div class="sectionhead"><h2>Agenda del día</h2><a class="plain" href="/atenciones?fecha={{dia}}">Ver todas {{ico('arrow-right')}}</a></div>
+<div class="filters"><span class=field>{{ico('search')}}<input id="buscar" placeholder="Buscar paciente o documento" aria-label="Buscar paciente"></span>
+<select id="estado" aria-label="Estado"><option value="">Todos los estados</option>{% for e in ['programada','en curso','finalizada','cancelada'] %}<option value="{{e}}">{{e|capitalize}}</option>{% endfor %}</select></div>
+<div class="scroll"><table class="appointments"><thead><tr><th>Hora asignada</th><th>Paciente</th><th>Médico</th><th>Estado</th><th></th></tr></thead>
+<tbody>{% for r in filas %}
+<tr data-nombre="{{r.nombre}} {{r.apellidos}} {{r.documento}}" data-estado="{{r.estado}}">
+<td><b><span class="solo-movil">Hora asignada </span>{{r.hora.strftime('%H:%M')}}</b></td>
+<td><div class="person"><span class="initial color{{loop.index0%4+1}}">{{r.nombre[0]}}{{r.apellidos[0]}}</span><div><b>{{r.nombre}} {{r.apellidos}}</b><small>Doc. {{r.documento}}</small></div></div></td>
+<td>{{r.medico}} {{r.apellido_medico}}<small>{{r.tipo}}</small>
+{% if r.modalidad=='turno' %}<div class="turno-registro">Turno · Registro {{r.registro.strftime('%H:%M:%S')}}</div>{% endif %}</td>
+<td>{{badge(r.estado)}}</td><td><a class="bare" aria-label="Abrir atención de {{r.nombre}}" href="/atenciones?consulta={{r.id_consulta}}">{{ico('chevron-right')}}</a></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="empty" id="vacio" {% if filas %}hidden{% endif %}>{{ico('calendar-days')}}<h3>{{'Sin coincidencias' if filas else 'La agenda está libre'}}</h3><p>{{'Prueba con otro nombre o estado.' if filas else 'Las citas y los turnos de esta fecha aparecerán aquí.'}}</p>
+{% if not filas %}<a href="/agenda?fecha={{dia}}" class=secondary>{{ico('calendar-plus-2')}} Agendar cita</a>{% endif %}</div>
+</section>
+{% elif perfil=='administracion' %}
+<section><div class=sectionhead><h2>Equipo médico</h2><a class=plain href="/médicos">Ver médicos {{ico('arrow-right')}}</a></div>{{tabla(personal)}}</section>
+{% else %}
+<section><div class=sectionhead><h2>Atenciones por médico</h2><a href="/Ocupación?inicio={{dia}}&fin={{dia}}" class=plain>Ocupación {{ico('arrow-right')}}</a></div>
+{% for r in resumen %}<div class="bar"><span>{{r.nombre}} {{r.apellidos}}</span><meter min=0 max="{{resumen[0].atenciones}}" value="{{r.atenciones}}"></meter><b>{{r.atenciones}}</b></div>{% else %}<p>No hay atenciones para este día.</p>{% endfor %}</section>
+
+{% endif %}
+</div>
+{% if perfil!='administracion' %}
+<details class="calendar home-calendar" {% if a.calendario %}open{% endif %}>
+<summary>{{ico('calendar-days')}} Elegir fecha</summary>
+<div class=sectionhead><h2>{{titulo_mes}} {{dia.year}}</h2><div><a class=bare aria-label="Mes anterior" href="?fecha={{previo}}&amp;calendario=1">{{ico('chevron-left')}}</a><a class=bare aria-label="Mes siguiente" href="?fecha={{siguiente}}&amp;calendario=1">{{ico('chevron-right')}}</a></div></div>
+<div class=days>{% for l in ['L','M','M','J','V','S','D'] %}<small>{{l}}</small>{% endfor %}
+{% for semana in mes %}{% for d in semana %}<a class="{{'chosen' if d==dia}} {{'different' if d.month!=dia.month}} {{'marked' if d in dias_con_citas}}" href="?fecha={{d}}" aria-label="{{d}}">{{d.day}}</a>{% endfor %}{% endfor %}</div>
+<div class=legend><span>Con atención</span><a class="plain" href="/inicio">Hoy</a></div>
+</details>
+{% endif %}
+</div>
